@@ -137,10 +137,11 @@ export class FrontMatterParser<T = Record<string, unknown>> {
    * @see {@link FrontMatterResults}
    */
   public parse(content: string): FrontMatterResults<T> {
-    const lines = content.split(/(\r?\n)/);
+    const trimmed = content.trimStart();
+    const lines = trimmed.split(/(\r?\n)/);
 
     if (lines[0] && /= yaml =|---/.test(lines[0])) {
-      return this._parse(content);
+      return this._parse(trimmed);
     }
     return this._emptyResults(content);
   }
