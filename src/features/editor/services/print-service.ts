@@ -3,31 +3,23 @@ import { markdownService } from "@/utils/markdown";
 import { applyPagination, createStyledContainer, getResumeStyles } from "../utils/pagination";
 
 /**
- * Handles printing of the resume by rendering data directly into a temporary iframe.
- * Uses shared pagination utility with styled container for accurate measurements.
+ * Handles printing of the resume by rendering data into a new browser window.
+ * Uses window.open() instead of a hidden iframe because mobile browsers do not
+ * honour iframe.contentWindow.print() — they fall back to printing the parent
+ * page (the screen) instead of the iframe's document.
  */
 export const printResume = (resumeData: Resume, title: string) => {
-  // Create a hidden iframe
-  const iframe = document.createElement("iframe");
-  iframe.style.position = "fixed";
-  iframe.style.top = "0";
-  iframe.style.left = "0";
-  iframe.style.width = "0";
-  iframe.style.height = "0";
-  iframe.style.border = "none";
-  iframe.style.visibility = "hidden";
+  // window.open() must be called synchronously inside the user-gesture handler
+  // (the click event) so mobile browsers allow it without treating it as a popup.
+  const printWindow = window.open("", "_blank");
 
-  // Appending to body is necessary for contentWindow to exist
-  document.body.appendChild(iframe);
-
-  const contentWindow = iframe.contentWindow;
-  const contentDocument = iframe.contentDocument;
-
-  if (!contentWindow || !contentDocument) {
-    console.error("Cannot print: Failed to access iframe content");
-    iframe.remove();
+  if (!printWindow) {
+    console.error("Cannot print: popup was blocked");
     return;
   }
+
+  const contentWindow = printWindow;
+  const contentDocument = printWindow.document;
 
   // Set the title for the print job
   contentDocument.title = title;
@@ -121,9 +113,10 @@ export const printResume = (resumeData: Resume, title: string) => {
     } catch (e) {
       console.error("Print failed", e);
     } finally {
-      // Remove iframe after printing
+      // Close the window after the print dialog is dismissed.
+      // The timeout gives the browser time to spool the job before we close.
       setTimeout(() => {
-        iframe.remove();
+        contentWindow.close();
       }, 1000);
     }
   };
