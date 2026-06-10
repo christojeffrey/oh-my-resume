@@ -1,7 +1,7 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useEffect, useRef } from "react";
-import { resumeAtom, syncStatusAtom } from "@/features/editor/stores/resume-data";
+import { baseSnapshotAtom, resumeAtom, syncStatusAtom } from "@/features/editor/stores/resume-data";
 import { useUpdateResume } from "@/hooks/use-update-resume";
 
 const DEBOUNCE_MS = 1000;
@@ -17,6 +17,7 @@ export function useAutoSave() {
   const resumeData = useAtomValue(resumeAtom);
   const { updateResume } = useUpdateResume();
   const [status, setStatus] = useAtom(syncStatusAtom);
+  const [, setBaseSnapshot] = useAtom(baseSnapshotAtom);
 
   const statusRef = useRef(status);
   statusRef.current = status;
@@ -50,6 +51,12 @@ export function useAutoSave() {
         if (latest.current.str === str) {
           lastSaved.current = str;
           setStatus("saved");
+          // Advance the merge base to what we just saved so future incoming
+          // server updates are diffed against the correct common ancestor.
+          setBaseSnapshot({
+            markdown: latest.current.data.markdown ?? "",
+            customCss: latest.current.data.customCss ?? "",
+          });
         } else {
           // New changes arrived while saving — schedule a follow-up save
           setStatus("unsaved");
@@ -62,7 +69,7 @@ export function useAutoSave() {
         saving.current = false;
       }
     },
-    [updateResume, setStatus]
+    [updateResume, setStatus, setBaseSnapshot]
   );
 
   useEffect(() => {

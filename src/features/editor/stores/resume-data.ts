@@ -5,6 +5,15 @@ import type { Resume } from "@/types/resume";
 export type SaveStatus = "saved" | "saving" | "unsaved";
 export const syncStatusAtom = atom<SaveStatus>("saved");
 
+export interface ResumeSnapshot {
+  markdown: string;
+  customCss: string;
+}
+
+// Tracks the last server-agreed content — the "common ancestor" for 3-way merge.
+// Updated on load and after each successful save.
+export const baseSnapshotAtom = atom<ResumeSnapshot>({ markdown: "", customCss: "" });
+
 const baseResumeAtom = atom<Resume>({
   markdown: "",
   customCss: "",
