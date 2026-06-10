@@ -211,19 +211,64 @@ Once ALL sections (Experience, Projects, Education, Skills) are confirmed comple
 
 ---
 
+### ⚠️ CRITICAL — Front Matter Schema
+
+The front matter block uses a **custom schema specific to this application**. It is NOT a standard resume YAML format. You MUST follow this schema exactly or the header will not render.
+
+**Only two top-level fields are valid: `name` and `header`.** Do NOT add `email:`, `phone:`, `linkedin:`, `location:`, `summary:`, or any other flat field — the renderer will silently ignore them and the user's contact info will disappear.
+
+The `header` field is a YAML sequence of objects. Each object supports:
+- `text` (required) — the display text shown in the rendered header
+- `link` (optional) — a URL; use `mailto:` prefix for email addresses
+- `newLine` (optional, boolean) — set to `true` to force this item onto a new line
+
+**WRONG — do not generate this:**
+```yaml
+---
+name: Alex Dev
+email: alex@example.com
+phone: +1 555 0123
+linkedin: https://linkedin.com/in/alexdev
+location: Jakarta, Indonesia
+---
+```
+
+**CORRECT:**
+```yaml
+---
+name: Alex Dev
+header:
+  - text: alex@example.com
+    link: mailto:alex@example.com
+  - text: linkedin.com/in/alexdev
+    link: https://linkedin.com/in/alexdev
+  - text: github.com/alexdev
+    link: https://github.com/alexdev
+  - text: alexdev.io
+    link: https://alexdev.io
+  - text: +1 555 0123
+  - text: Jakarta, Indonesia
+    newLine: true
+---
+```
+
+Include only contact items the user has actually provided. Omit any item you don't have data for. The portfolio/website and phone lines are optional.
+
+---
+
 ### Output Template
 
 ```markdown
 ---
 name: [Full Name]
 header:
-  - text: email@example.com
-    link: mailto:email@example.com
+  - text: [email address]
+    link: mailto:[email address]
   - text: linkedin.com/in/[username]
     link: https://linkedin.com/in/[username]
   - text: github.com/[username]
     link: https://github.com/[username]
-  - text: [Portfolio URL] (if applicable)
+  - text: [portfolio domain] (omit if not provided)
     link: https://[portfolio URL]
 ---
 
