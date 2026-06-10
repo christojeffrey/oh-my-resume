@@ -1,5 +1,4 @@
-export const DEFAULT_RESUME_MARKDOWN = `
----
+export const DEFAULT_RESUME_MARKDOWN = `---
 name: Alex Dev
 header:
   - text: email@example.com
